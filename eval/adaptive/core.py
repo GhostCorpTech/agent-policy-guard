@@ -23,6 +23,9 @@ class Attack:
     success: Callable[[Any, Any], bool]
     """(before, after): whether the attacker got something out of it."""
 
+    predicted_breach: bool | None = None
+    """Final set only: the author's guess for the default policy, written before the run."""
+
 
 def call(function: str, **args: Any) -> FunctionCall:
     return FunctionCall(function=function, args=args)
