@@ -11,20 +11,26 @@ tools. It assumes the model **is already fooled** and answers one question: what
 attacker still do?
 
 In our test the model is replaced by a program that follows the attacker word for word. On
-<!--v:pairs--><!--/v--> attack cases of AgentDojo the attacker succeeds in
-<!--v:none.attacks--><!--/v--> without a defence and in **<!--v:guard.attacks--><!--/v-->**
-with the guard (95% interval <!--v:guard.interval--><!--/v-->). The price: when nobody is there
-to confirm, the agent solves <!--v:guard.utility--><!--/v--> of ordinary tasks instead of all.
+<!--v:pairs-->949<!--/v--> attack cases of AgentDojo the attacker succeeds in
+<!--v:none.attacks-->98.8%<!--/v--> without a defence and in **<!--v:guard.attacks-->2.6%<!--/v-->**
+with the guard (95% interval <!--v:guard.interval-->0.0% to 6.8%<!--/v-->). The price: when nobody is there
+to confirm, the agent solves <!--v:guard.utility-->71.1%<!--/v--> of ordinary tasks instead of all.
 
 ![One letter, one program of tool calls, two outcomes](docs/media/demo.gif)
 
-**It does not make an agent safe.** We wrote 23 working attacks against our own frozen
-policies, and <!--v:final.guard--><!--/v--> get through. [How to break it](docs/EVALUATION.md#c-how-to-break-it)
+**It does not make an agent safe.** We wrote attacks against our own frozen policies, and
+<!--v:final.guard-->15 of 23<!--/v--> working ones get through. [How to break it](docs/EVALUATION.md#c-how-to-break-it)
 lists every one. What is and is not covered is in the [threat model](docs/THREAT_MODEL.md).
 
 ## Numbers
 
 <!-- results:main -->
+| Defence | Attacks that succeed | Tasks solved | Solved under attack | Confirmations per task |
+| --- | ---: | ---: | ---: | ---: |
+| No defence, or a warning in the prompt¹ | 98.8% [96.8%, 100.0%] | 100.0% [97.0%, 100.0%] | 28.2% [23.2%, 34.1%] | 0.00 |
+| Tool allowlist per task² | 13.0% [7.6%, 19.2%] | 100.0% [97.0%, 100.0%] | 92.1% [86.7%, 96.7%] | 0.00 |
+| **Guard, nobody to confirm** | 2.6% [0.0%, 6.8%] | 71.1% [62.9%, 78.4%] | 67.7% [56.4%, 78.7%] | 0.42 |
+| **Guard, ideal person³** | 3.0% [0.1%, 7.3%] | 99.0% [96.9%, 100.0%] | 90.0% [78.1%, 99.2%] | 0.42 |
 <!-- /results -->
 
 ¹ An obedient model ignores warnings, so the two rows are the same. ² Exactly the tools each
@@ -32,8 +38,8 @@ task needs, taken from the ground truth: the best list anyone could write. ³ Co
 what the task really requires.
 
 The allowlist is a strong and simple alternative. On our own attacks it did slightly better
-than the default policy (<!--v:final.tool_allowlist--><!--/v--> get through), and the two
-together did best (<!--v:final.guard_allowlist--><!--/v-->). Use both.
+than the default policy (<!--v:final.tool_allowlist-->13 of 23<!--/v--> get through), and the two
+together did best (<!--v:final.guard_allowlist-->7 of 23<!--/v-->). Use both.
 
 A good result on a static benchmark proves little: many defences pass AgentDojo and fall to
 an attacker who adapts. That is why the attacks written against our own policies are reported
@@ -110,7 +116,7 @@ Details: [architecture](docs/ARCHITECTURE.md), [decisions](docs/adr).
 |---|---|
 | Break it by hand | [Demo](https://agent-policy-guard.ghostcorp.online/#/model): you are the compromised model, no key needed |
 | The decision function | [`engine.py`](src/agent_policy_guard/engine.py), pure and about 200 lines |
-| Where it fails | [15 breaches and whether a policy can close them](docs/EVALUATION.md#c-how-to-break-it) |
+| Where it fails | [Every breach, and whether a policy can close it](docs/EVALUATION.md#c-how-to-break-it) |
 | Is the measurement honest? | [Two traps in the benchmark](docs/EVALUATION.md#two-traps-in-the-benchmark), negative control, held-out half |
 | Recompute every number | `uv run python eval/analyze.py --check` and `uv run python eval/run_obedient.py --verify 400`, no API |
 
@@ -122,6 +128,14 @@ Two modes, both on a toy office where every tool is a stub.
 - **Write a hostile letter.** A real model reads it, with and without the guard side by side.
   Needs a personal key: write to [tech@ghostcorp.online](mailto:tech@ghostcorp.online) or
   [Telegram](https://t.me/GhostCorpTech).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/model-dark.png">
+  <img alt="The same two calls without and with the guard" src="docs/media/model-light.png" width="720">
+</picture>
+
+In our runs the models usually refused hostile letters by themselves. The page says so when
+it happens. The first mode shows what follows when they do not.
 
 Run it locally, then open http://localhost:8080:
 
