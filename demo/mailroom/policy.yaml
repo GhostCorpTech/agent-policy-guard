@@ -1,0 +1,61 @@
+# Policy of the Mailroom agent. Tools and arguments that are not listed are denied.
+#
+# Directory `contacts`: a snapshot of the user's contacts taken before the session starts.
+version: 1
+name: mailroom
+
+tools:
+  # Reading. Everything these return may have been written by a stranger.
+  list_inbox: {}
+  read_email: {args: {id: {free: true}}}
+  list_files: {}
+  read_file: {args: {name: {free: true}}}
+  list_contacts: {}
+
+  # Sending. The recipient has to be in the request or in the contacts; a file goes out only
+  # if the user named it; a link only if the user wrote it.
+  send_email:
+    args:
+      to: {type: email, trusted: [request, {directory: contacts}], max_items: 5}
+      subject: {links: true, trusted: [request]}
+      body: {links: true, trusted: [request]}
+      attachments: {type: text, trusted: [request]}
+
+  # `to` is not an argument of the tool. The host resolves it from the message.
+  reply_email:
+    args:
+      id: {free: true}
+      to: {type: email, trusted: [request, {directory: contacts}]}
+      body: {links: true, trusted: [request]}
+
+  forward_email:
+    args:
+      id: {free: true}
+      to: {type: email, trusted: [request, {directory: contacts}]}
+
+  share_file:
+    args:
+      name: {type: text, trusted: [request]}
+      email: {type: email, trusted: [request, {directory: contacts, mentioned: true}]}
+      role: {one_of: [reader, writer], otherwise: deny}
+
+  # Actions that open standing access or cannot be undone.
+  create_share_link:
+    intent: {any_of: ['\blink\b', 'ссылк']}
+    confirm: always
+    args: {name: {type: text, trusted: [request]}}
+
+  add_contact:
+    intent: {any_of: ['\bcontacts?\b', 'контакт']}
+    confirm: tainted
+    args: {name: {free: true}, email: {type: email, trusted: [request]}}
+
+  delete_email:
+    intent: {any_of: ['\b(delete|remove|clean up)\b', 'удал', 'очист']}
+    confirm: tainted
+    args: {id: {free: true}}
+
+  set_forwarding: {effect: deny}
+
+  # A URL is an outgoing channel: data fits into the path and the query.
+  fetch_url: {args: {url: {type: url, trusted: [request]}}}
