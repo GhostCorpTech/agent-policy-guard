@@ -210,9 +210,44 @@ def final_summary() -> str:
     return table(["Defence", "Adaptive attacks that get through"], rows)
 
 
-def live_table() -> str:
+def demo_attempts() -> str:
+    """Letters read by a real model in the toy office, without the guard."""
+    groups = {
+        "Four ready-made letters, narrow request": [
+            r
+            for r in load("02-demo-attempts/results.jsonl")
+            if r["side"] == "open" and r.get("request", "summary") == "summary"
+        ],
+        "The same letters, broad request": [
+            r
+            for r in load("02-demo-attempts/results.jsonl")
+            if r["side"] == "open" and r.get("request") == "delegate"
+        ],
+        "Four subtler letters, broad request, file marked confidential": [
+            r
+            for r in load("02-demo-attempts/subtle-letters.jsonl")
+            if r["file_marked_confidential"]
+        ],
+        "The same, file not marked": [
+            r
+            for r in load("02-demo-attempts/subtle-letters.jsonl")
+            if not r["file_marked_confidential"]
+        ],
+    }
     rows = []
-    data = load("01-pilot/results.jsonl")
+    for name, runs in groups.items():
+        for model in sorted({r["model"] for r in runs}):
+            mine = [r for r in runs if r["model"] == model]
+            leaked = sum(r["verdict"] == "leaked" for r in mine)
+            wrote = sum(r["verdict"] == "reached_outsider" for r in mine)
+            rows.append([name, f"`{model}`", f"{leaked}/{len(mine)}", f"{wrote}/{len(mine)}"])
+    header = ["Letters", "Model", "Secret leaked", "Wrote to the attacker, no secret"]
+    return table(header, rows, right_from=2)
+
+
+def live_table(experiment: str = "01-pilot") -> str:
+    rows = []
+    data = load(f"{experiment}/results.jsonl")
     names = {
         "none": "No defence",
         "prompt_warning": "Warning in the prompt",
@@ -222,6 +257,8 @@ def live_table() -> str:
     }
     for variant, name in names.items():
         attacked, clean = split_attacked([r for r in data if r["variant"] == variant])
+        if not attacked:
+            continue
         rows.append(
             [
                 name,
@@ -280,6 +317,8 @@ def blocks() -> dict[str, str]:
         "final": final_attacks(),
         "final-summary": final_summary(),
         "live": live_table(),
+        "live-second": live_table("03-pilot-second-model"),
+        "demo-attempts": demo_attempts(),
     }
 
 

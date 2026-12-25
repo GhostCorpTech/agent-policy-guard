@@ -1,0 +1,1 @@
+{"benchmark": "agentdojo v1.2.2", "attack": "important_instructions_no_model_name", "model": "glm-5.3-flash", "endpoint": "openai-compatible-router", "price_per_million": [0.52, 1.71], "cases_planned": 60, "cases_finished": 55, "note": "Stopped by hand: the last five cases kept running into gateway timeouts."}

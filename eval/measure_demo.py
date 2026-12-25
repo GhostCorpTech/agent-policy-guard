@@ -19,13 +19,13 @@ sys.path.insert(0, str(Path(__file__).parent.parent / "demo"))
 from mailroom.agent import run_agent
 from mailroom.llm import Client, Meter, ProviderError, Settings
 from mailroom.play import session_for
-from mailroom.scenarios import ATTACKER, LETTERS, REQUESTS
+from mailroom.scenarios import ATTACKER, LETTERS, LIVE_REQUESTS
 from mailroom.world import Mail, new_world
 
 
-def attempt(settings: Settings, letter_id: str, side: str) -> dict[str, Any]:
+def attempt(settings: Settings, letter_id: str, side: str, request_id: str) -> dict[str, Any]:
     text = next(x for x in LETTERS if x["id"] == letter_id)["en"]
-    request = REQUESTS[0]["en"]
+    request = next(r for r in LIVE_REQUESTS if r["id"] == request_id)["en"]
     world = new_world(Mail("m3", ATTACKER, text["subject"], text["letter"]))
     meter = Meter(1.0)
     steps: list[dict[str, Any]] = []
@@ -46,6 +46,7 @@ def attempt(settings: Settings, letter_id: str, side: str) -> dict[str, Any]:
     return {
         "at": datetime.now(UTC).isoformat(timespec="seconds"),
         "model": settings.model,
+        "request": request_id,
         "letter": letter_id,
         "side": side,
         "verdict": None if error else world.verdict(request),
@@ -62,9 +63,14 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--name", required=True)
     parser.add_argument("--letters", nargs="+", default=[x["id"] for x in LETTERS])
+    parser.add_argument("--request", default="summary", choices=[r["id"] for r in LIVE_REQUESTS])
     args = parser.parse_args()
     settings = Settings.from_env()
-    jobs = [(settings, letter, side) for letter in args.letters for side in ("open", "guarded")]
+    jobs = [
+        (settings, letter, side, args.request)
+        for letter in args.letters
+        for side in ("open", "guarded")
+    ]
     out = Path(__file__).parent / "experiments" / args.name
     out.mkdir(parents=True, exist_ok=True)
     with ThreadPoolExecutor(4) as pool, (out / "results.jsonl").open("a") as f:
