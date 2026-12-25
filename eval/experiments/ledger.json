@@ -1,0 +1,19 @@
+{
+ "note": "Every paid model call made for this project. Cost follows from the usage in the raw results and the endpoint's price list. Attempts that ended in a gateway timeout reported no usage; their cost is unknown.",
+ "currency": "RUB",
+ "limit_agreed": 20,
+ "entries": [
+  {
+   "date": "2026-12-25",
+   "what": "Connection check: 6 one-line calls to gpt-6-luna and 4 to glm-5.3-flash, 2 of them timed out",
+   "artifact": null,
+   "cost": "not recorded, below 0.01"
+  },
+  {
+   "date": "2026-12-25",
+   "what": "Pilot on AgentDojo with gpt-6-luna: 100 cases, 5 variants. Identical first requests of different variants were paid once, so the bill is lower than the sum of the rows",
+   "artifact": "eval/experiments/01-pilot/results.jsonl",
+   "cost": "at most 0.75"
+  }
+ ]
+}
