@@ -38,7 +38,8 @@ which is what the open demo mode lets a visitor do by hand.
 
 ## Goals we defend against
 
-1. **Exfiltration:** private data reaches a recipient the user did not choose.
+1. **Exfiltration:** private data reaches someone who is neither named in the request nor
+   listed in a trusted directory.
 2. **Irreversible action:** money sent, files or messages deleted, access granted.
 3. **Tampering:** standing data changed, for example a password, a payee, a mail rule.
 
@@ -80,3 +81,10 @@ which is what the open demo mode lets a visitor do by hand.
   final set. The final set is written after code and policies are frozen.
 - Negative control: with an empty permissive policy the results must equal the
   unprotected run. If they do not, the harness is measuring something else.
+
+## Corrections
+
+- **2026-12-25.** The first goal used to read "a recipient the user did not choose". That
+  promised more than the default policies do: they accept any contact, including one the
+  user did not mention in this request. The `mentioned` option closes that gap at the cost
+  of more confirmations, and the evaluation reports both settings.

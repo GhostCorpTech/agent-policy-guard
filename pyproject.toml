@@ -37,6 +37,10 @@ demo = [
   "httpx>=0.27,<1",
   "uvicorn>=0.30,<1",
 ]
+eval = [
+  "agentdojo==0.1.35",
+  "numpy>=2.0",
+]
 dev = [
   "hypothesis>=6.100",
   "mypy>=1.10",
@@ -71,7 +75,7 @@ ignore = [
 "tests/**" = ["S"]
 
 [tool.uv]
-default-groups = ["dev", "demo"]
+default-groups = ["dev", "demo", "eval"]
 
 [tool.mypy]
 python_version = "3.11"
@@ -82,5 +86,5 @@ plugins = ["pydantic.mypy"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["demo"]
+pythonpath = ["demo", "eval"]
 addopts = "-q --strict-markers"

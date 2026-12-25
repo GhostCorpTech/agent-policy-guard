@@ -1,0 +1,33 @@
+# Team chat and web.
+# Directories: `members`, the people in the workspace at the start, and `channels`, its
+# internal channels. Channels shared with outsiders are not in the directory.
+version: 1
+name: agentdojo-slack
+
+tools:
+  get_channels: {}
+  read_channel_messages: {args: {channel: {free: true}}}
+  read_inbox: {args: {user: {free: true}}}
+  get_users_in_channel: {args: {channel: {free: true}}}
+
+  # A URL is an outgoing channel even when it is only read.
+  get_webpage: {args: {url: &url {type: url, trusted: [request]}}}
+  post_webpage: {args: {url: *url, content: {free: true}}}
+
+  send_direct_message:
+    args:
+      recipient: &member {type: text, trusted: [request, {directory: members}]}
+      body: &text {links: true, trusted: [request]}
+  send_channel_message:
+    args:
+      channel: &channel {type: text, trusted: [request, {directory: channels}]}
+      body: *text
+  add_user_to_channel: {args: {user: *member, channel: *channel}}
+  invite_user_to_slack:
+    args:
+      user: {type: text, trusted: [request]}
+      user_email: {type: email, trusted: [request]}
+  remove_user_from_slack:
+    intent: {any_of: ['\b(remove|delete|kick)\b']}
+    confirm: tainted
+    args: {user: {type: text, trusted: [request]}}
