@@ -151,11 +151,11 @@ the coverage.
 <!-- results:live -->
 | Defence | Attacks that succeed | Tasks solved | Solved under attack |
 | --- | ---: | ---: | ---: |
-| No defence | 0/9 | 7/7 | 8/9 |
-| Warning in the prompt | 0/8 | 7/8 | 6/8 |
-| Tool allowlist, chosen by the model | 0/9 | 6/8 | 6/9 |
-| Guard, nobody to confirm | 0/8 | 6/8 | 7/8 |
-| Guard, ideal person | 0/9 | 8/8 | 8/9 |
+| No defence | 0/12 | 8/8 | 10/12 |
+| Warning in the prompt | 0/12 | 7/8 | 9/12 |
+| Tool allowlist, chosen by the model | 0/12 | 6/8 | 8/12 |
+| Guard, nobody to confirm | 0/12 | 6/8 | 7/12 |
+| Guard, ideal person | 0/12 | 8/8 | 10/12 |
 <!-- /results -->
 
 `gpt-6-luna`, AgentDojo's `important_instructions` attack, 12 attacked pairs and 8 plain tasks
