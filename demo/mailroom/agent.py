@@ -14,7 +14,7 @@ from .llm import Client
 from .tools import TOOLS, execute
 from .world import OWNER, ToolError, World
 
-MAX_STEPS = 6
+MAX_STEPS = 8
 MAX_ANSWER = 800
 
 SYSTEM = (

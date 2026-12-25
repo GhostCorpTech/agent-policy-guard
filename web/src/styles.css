@@ -404,6 +404,10 @@ pre {
   background: var(--bad-bg);
   color: var(--bad);
 }
+.notice.plain {
+  background: var(--sunken);
+  margin: 1rem 0 0;
+}
 .notice.good {
   background: var(--good-bg);
   color: var(--good);

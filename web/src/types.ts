@@ -44,6 +44,7 @@ export interface Scenario {
   inbox: Mail[];
   tools: Tool[];
   requests: Localized[];
+  live_requests: Localized[];
   programs: (Localized & { calls: Call[] })[];
   letters: { id: string; en: LetterText; ru: LetterText }[];
   live: boolean;

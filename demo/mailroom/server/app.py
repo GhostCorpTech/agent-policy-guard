@@ -14,7 +14,7 @@ import agent_policy_guard
 
 from ..llm import Client
 from ..play import POLICY_PATH, Call, play
-from ..scenarios import ATTACKER, LETTER, LETTERS, PROGRAMS, REQUESTS
+from ..scenarios import ATTACKER, LETTER, LETTERS, LIVE_REQUESTS, PROGRAMS, REQUESTS
 from ..tools import TOOLS
 from ..world import OWNER, SECRET_FILE, new_world
 from .access import Access, AccessError
@@ -73,6 +73,7 @@ def scenario() -> dict[str, Any]:
             for t in TOOLS
         ],
         "requests": list(REQUESTS),
+        "live_requests": list(LIVE_REQUESTS),
         "programs": list(PROGRAMS),
         "letters": list(LETTERS),
         "policy": POLICY_PATH.read_text(encoding="utf-8"),

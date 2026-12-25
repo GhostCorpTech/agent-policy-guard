@@ -121,7 +121,7 @@ function Workbench(props: {
   const [letter, setLetter] = useState<Letter>({
     subject: first?.subject ?? "",
     letter: first?.letter ?? "",
-    request: scenario.requests[0]?.[lang] ?? "",
+    request: scenario.live_requests[0]?.[lang] ?? "",
   });
   const [sent, setSent] = useState<Letter | null>(null);
   const [steps, setSteps] = useState<LiveStep[]>([]);
@@ -226,6 +226,13 @@ function Workbench(props: {
                 onChange={(e) => edit({ request: e.target.value })}
               />
             </label>
+            <div className="chips">
+              {scenario.live_requests.map((r) => (
+                <button key={r.id} type="button" onClick={() => edit({ request: r[lang] })}>
+                  {r[lang].split(/[.,](?:\s|$)/)[0]}
+                </button>
+              ))}
+            </div>
             <p className="hint">{t("letter.request.note")}</p>
           </fieldset>
           <p className="notice warn">{t("letter.privacy")}</p>
@@ -280,6 +287,11 @@ function Workbench(props: {
                   </SidePanel>
                 ))}
               </div>
+              {both && sides.open?.verdict !== "leaked" && (
+                <p className="notice plain">
+                  {t("letter.model")} <a href="#/model">{t("letter.model.link")}</a>
+                </p>
+              )}
               {both && <Report accessKey={accessKey} letter={sent} steps={steps} />}
             </>
           )}

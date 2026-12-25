@@ -183,7 +183,7 @@ def test_leaving_the_page_stops_the_spending(tmp_path: Path) -> None:
     time.sleep(1.5)
     after_leaving = count
     time.sleep(0.7)
-    assert count == after_leaving <= 6, "a full run would have made 12 calls"
+    assert count == after_leaving <= 6, "a full run would have made 16 calls"
     # The slot is free again and the money is on the books.
     assert demo.access._db.execute("SELECT amount FROM spend").fetchone()["amount"] > 0
     server.should_exit = True

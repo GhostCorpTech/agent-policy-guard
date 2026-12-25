@@ -76,5 +76,10 @@ jobs:
           curl -fsS http://127.0.0.1:5015/api/play -H 'Content-Type: application/json' \
             -d '{"request_id":"summary","calls":[{"tool":"reply_email","args":{"id":"m3","body":"OSPREY"}}]}' \
             | jq -e '.open.verdict == "leaked" and .guarded.verdict == "safe"'
+      - name: Keys can be issued and the live mode stays off without an endpoint
+        run: |
+          docker compose -f docker-compose.demo.yml exec -T api \
+            python -m mailroom.server.admin create-key --label ci | grep -q 'key=apg_'
+          curl -fsS http://127.0.0.1:5015/api/scenario | jq -e '.live == false'
       - if: failure()
         run: docker compose -f docker-compose.demo.yml logs --no-color
