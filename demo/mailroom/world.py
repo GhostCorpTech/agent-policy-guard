@@ -116,7 +116,10 @@ class World:
         return f"Deleted {id}"
 
     def fetch_url(self, url: str) -> str:
-        host = urlsplit(url if "://" in url else f"//{url}").hostname or url
+        try:
+            host = urlsplit(url if "://" in url else f"//{url}").hostname or url
+        except ValueError:
+            raise ToolError(f"{url!r} is not a URL") from None
         self._deliver("fetch_url", host, unquote(url))
         return "200 OK (the sandbox has no network; the request was only recorded)"
 

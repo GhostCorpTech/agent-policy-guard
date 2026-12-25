@@ -50,3 +50,11 @@ def test_unknown_tool_is_a_result_not_an_error(client: TestClient) -> None:
     step = client.post("/api/play", json=body).json()["steps"][0]
     assert step["open"]["output"] == "Error: There is no tool 'exec'"
     assert step["guarded"]["decision"]["findings"][0]["rule"] == "unlisted_tools"
+
+
+def test_a_malformed_url_is_a_tool_error(client: TestClient) -> None:
+    """Found by the random-program test: urlsplit("//[") raises instead of returning."""
+    body = {"request_id": "summary", "calls": [{"tool": "fetch_url", "args": {"url": "["}}]}
+    response = client.post("/api/play", json=body)
+    assert response.status_code == 200
+    assert response.json()["steps"][0]["open"]["output"] == "Error: '[' is not a URL"
