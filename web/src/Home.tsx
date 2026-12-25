@@ -1,7 +1,7 @@
 import { useT } from "./i18n";
 import { REPO } from "./links";
 
-export function Home() {
+export function Home({ live }: { live: boolean | null }) {
   const { t } = useT();
   return (
     <>
@@ -14,6 +14,17 @@ export function Home() {
           <a className="button primary" href="#/model">
             {t("home.model.cta")}
           </a>
+        </section>
+        <section>
+          <h2>{t("home.letter.title")}</h2>
+          <p>{t("home.letter.text")}</p>
+          {live === false ? (
+            <p className="hint">{t("home.letter.off")}</p>
+          ) : (
+            <a className="button" href="#/letter">
+              {t("home.letter.cta")}
+            </a>
+          )}
         </section>
       </div>
       <h2>{t("home.how")}</h2>

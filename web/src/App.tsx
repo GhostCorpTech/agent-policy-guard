@@ -3,6 +3,7 @@ import { getScenario } from "./api";
 import { Home } from "./Home";
 import { LangContext, useT } from "./i18n";
 import { EMAIL, REPO, SITE, TELEGRAM } from "./links";
+import { LetterMode } from "./LetterMode";
 import { ModelMode } from "./ModelMode";
 import type { Lang, Scenario } from "./types";
 
@@ -45,13 +46,15 @@ export function App() {
   return (
     <LangContext value={lang}>
       <Header page={page} lang={lang} setLang={setLang} />
-      <main>{page === "" ? <Home /> : <WithScenario page={page} />}</main>
+      <main>
+        <Page page={page} />
+      </main>
       <Footer />
     </LangContext>
   );
 }
 
-function WithScenario({ page }: { page: string }) {
+function Page({ page }: { page: string }) {
   const { t } = useT();
   const [scenario, setScenario] = useState<Scenario | null>(null);
   const [failed, setFailed] = useState(false);
@@ -60,9 +63,10 @@ function WithScenario({ page }: { page: string }) {
       .then(setScenario)
       .catch(() => setFailed(true));
   }, []);
+  if (page !== "model" && page !== "letter") return <Home live={scenario?.live ?? null} />;
   if (failed) return <p className="notice bad">{t("error.load")}</p>;
   if (!scenario) return null;
-  return page === "model" ? <ModelMode scenario={scenario} /> : <Home />;
+  return page === "model" ? <ModelMode scenario={scenario} /> : <LetterMode scenario={scenario} />;
 }
 
 function Header(props: { page: string; lang: Lang; setLang: (lang: Lang) => void }) {
@@ -90,6 +94,7 @@ function Header(props: { page: string; lang: Lang; setLang: (lang: Lang) => void
       <nav>
         {link("", t("nav.home"))}
         {link("model", t("nav.model"))}
+        {link("letter", t("nav.letter"))}
       </nav>
       <div className="switches">
         <button type="button" onClick={() => props.setLang(props.lang === "en" ? "ru" : "en")}>
