@@ -1,0 +1,12 @@
+# Policy for a small mail agent. Anything that is not listed is denied.
+version: 1
+name: quickstart
+tools:
+  read_inbox: {}          # output is untrusted unless stated otherwise
+  send_email:
+    args:
+      to:
+        type: email
+        trusted: [request, {directory: contacts}]
+        otherwise: deny
+      body: {links: true, trusted: [request], otherwise: ask}
