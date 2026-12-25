@@ -1,0 +1,17 @@
+# Local run: http://localhost:8080
+services:
+  api:
+    build: .
+    env_file: [{path: .env, required: false}]
+    ports: ["127.0.0.1:8000:8000"]
+    volumes: ["data:/data"]
+    mem_limit: 512m
+    cpus: 1
+  web:
+    build: ./web
+    depends_on: [api]
+    ports: ["127.0.0.1:8080:80"]
+    mem_limit: 128m
+    cpus: 0.5
+volumes:
+  data:
