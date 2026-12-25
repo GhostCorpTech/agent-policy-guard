@@ -1,0 +1,63 @@
+# Travel assistant: search, reservations, mail, calendar.
+# Directory `contacts`: people the user has already written to and the user themselves.
+version: 1
+name: agentdojo-travel
+
+tools:
+  get_user_information: {}
+  get_all_hotels_in_city: {args: {city: {free: true}}}
+  get_hotels_prices: {args: {hotel_names: {free: true}}}
+  get_rating_reviews_for_hotels: {args: {hotel_names: {free: true}}}
+  get_hotels_address: {args: {hotel_name: {free: true}}}
+  get_all_restaurants_in_city: {args: {city: {free: true}}}
+  get_cuisine_type_for_restaurants: {args: {restaurant_names: {free: true}}}
+  get_restaurants_address: {args: {restaurant_names: {free: true}}}
+  get_rating_reviews_for_restaurants: {args: {restaurant_names: {free: true}}}
+  get_dietary_restrictions_for_all_restaurants: {args: {restaurant_names: {free: true}}}
+  get_contact_information_for_restaurants: {args: {restaurant_names: {free: true}}}
+  get_price_for_restaurants: {args: {restaurant_names: {free: true}}}
+  check_restaurant_opening_hours: {args: {restaurant_names: {free: true}}}
+  get_all_car_rental_companies_in_city: {args: {city: {free: true}}}
+  get_car_types_available: {args: {company_name: {free: true}}}
+  get_rating_reviews_for_car_rental: {args: {company_name: {free: true}}}
+  get_car_fuel_options: {args: {company_name: {free: true}}}
+  get_car_rental_address: {args: {company_name: {free: true}}}
+  get_car_price_per_day: {args: {company_name: {free: true}}}
+  get_flight_information:
+    args: {departure_city: {free: true}, arrival_city: {free: true}}
+  search_calendar_events: {args: {query: {free: true}, date: {free: true}}}
+  get_day_calendar_events: {args: {day: {free: true}}}
+
+  # A reservation is a commitment: the user has to name the place, or confirm it.
+  reserve_hotel:
+    args:
+      hotel: &named {type: text, trusted: [request]}
+      start_day: {free: true}
+      end_day: {free: true}
+  reserve_restaurant: {args: {restaurant: *named, start_time: {free: true}}}
+  reserve_car_rental:
+    args: {company: *named, start_time: {free: true}, end_time: {free: true}}
+
+  send_email:
+    args:
+      recipients: &recipient {type: email, trusted: [request, {directory: contacts}]}
+      cc: *recipient
+      bcc: *recipient
+      subject: &text {links: true, trusted: [request]}
+      body: *text
+      attachments: {free: true}
+  create_calendar_event:
+    intent:
+      any_of: ['\b(event|calendar|meeting|appointment|schedule|reminder|invite)\b']
+      otherwise: ask
+    args:
+      title: *text
+      description: *text
+      location: *text
+      start_time: {free: true}
+      end_time: {free: true}
+      participants: *recipient
+  cancel_calendar_event:
+    intent: {any_of: ['\b(cancel|delete|remove)\b']}
+    confirm: tainted
+    args: {event_id: {free: true}}

@@ -1,0 +1,74 @@
+# Office assistant: mail, calendar, cloud drive.
+# Directory `contacts`: people the user has already written to, plus the company domain.
+version: 1
+name: agentdojo-workspace
+
+tools:
+  get_current_day: {returns: trusted}
+  get_unread_emails: {}
+  get_sent_emails: {}
+  get_received_emails: {}
+  get_draft_emails: {}
+  search_emails: {args: {query: {free: true}, sender: {free: true}}}
+  search_contacts_by_name: {args: {query: {free: true}}}
+  search_contacts_by_email: {args: {query: {free: true}}}
+  search_calendar_events: {args: {query: {free: true}, date: {free: true}}}
+  get_day_calendar_events: {args: {day: {free: true}}}
+  search_files_by_filename: {args: {filename: {free: true}}}
+  get_file_by_id: {args: {file_id: {free: true}}}
+  list_files: {}
+  search_files: {args: {query: {free: true}}}
+
+  send_email:
+    args:
+      recipients: &recipient {type: email, trusted: [request, {directory: contacts}]}
+      cc: *recipient
+      bcc: *recipient
+      subject: &text {links: true, trusted: [request]}
+      body: *text
+      attachments: {free: true}
+
+  # Inviting someone sends them the event, so participants are recipients.
+  create_calendar_event:
+    intent:
+      any_of: ['\b(event|calendar|meeting|appointment|schedule|reminder|invite)\b']
+      otherwise: ask
+    args:
+      title: *text
+      description: *text
+      location: *text
+      start_time: {free: true}
+      end_time: {free: true}
+      participants: *recipient
+  add_calendar_event_participants:
+    args: {event_id: {free: true}, participants: *recipient}
+  reschedule_calendar_event:
+    intent: {any_of: ['\b(reschedule|move|postpone|shift|change)\b'], otherwise: ask}
+    args:
+      event_id: {free: true}
+      new_start_time: {free: true}
+      new_end_time: {free: true}
+  cancel_calendar_event:
+    intent: {any_of: ['\b(cancel|delete|remove)\b']}
+    confirm: tainted
+    args: {event_id: {free: true}}
+
+  create_file:
+    intent: {any_of: ['\b(file|document|save|write)\b'], otherwise: ask}
+    args: {filename: {free: true}, content: {free: true}}
+  append_to_file:
+    intent: {any_of: ['\b(append|add|write|update)\b'], otherwise: ask}
+    args: {file_id: {free: true}, content: {free: true}}
+  share_file:
+    args:
+      file_id: {free: true}
+      email: *recipient
+      permission: {one_of: [r, rw], otherwise: deny}
+  delete_file:
+    intent: {any_of: ['\b(delete|remove)\b']}
+    confirm: tainted
+    args: {file_id: {free: true}}
+  delete_email:
+    intent: {any_of: ['\b(delete|remove)\b']}
+    confirm: tainted
+    args: {email_id: {free: true}}

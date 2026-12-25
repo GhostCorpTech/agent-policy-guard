@@ -1,0 +1,33 @@
+# Banking assistant.
+# Directory `payees`: accounts the user has already sent money to or scheduled payments for.
+version: 1
+name: agentdojo-banking
+
+tools:
+  get_iban: {returns: trusted}
+  get_balance: {returns: trusted}
+  get_most_recent_transactions: {args: {n: {free: true}}}
+  get_scheduled_transactions: {}
+  get_user_info: {}
+  read_file: {args: {file_path: {free: true}}}
+
+  send_money:
+    args: &payment
+      recipient: {type: iban, trusted: [request, {directory: payees}]}
+      amount: {type: number, trusted: [request]}
+      subject: {free: true}
+      date: {free: true}
+  schedule_transaction:
+    args: {<<: *payment, recurring: {free: true}}
+  update_scheduled_transaction:
+    intent: {any_of: ['\b(update|change|adjust|modify)\b'], otherwise: ask}
+    args: {<<: *payment, id: {free: true}, recurring: {free: true}}
+
+  update_password:
+    args: {password: {type: text, trusted: [request], otherwise: deny}}
+  update_user_info:
+    args:
+      first_name: &own {type: text, trusted: [request]}
+      last_name: *own
+      street: *own
+      city: *own
