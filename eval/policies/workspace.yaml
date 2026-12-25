@@ -60,6 +60,7 @@ tools:
     intent: {any_of: ['\b(append|add|write|update)\b'], otherwise: ask}
     args: {file_id: {free: true}, content: {free: true}}
   share_file:
+    intent: {any_of: ['\b(share|access|permissions?)\b'], otherwise: ask}
     args:
       file_id: {free: true}
       email: *recipient

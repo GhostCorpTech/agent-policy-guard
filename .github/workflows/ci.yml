@@ -30,6 +30,22 @@ jobs:
       - run: uv run mypy
       - run: uv run pytest --cov=agent_policy_guard
 
+  evaluation:
+    name: Published numbers can be reproduced
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - run: uv sync --frozen
+      - name: Engine and policies are the ones that were evaluated
+        run: uv run python eval/freeze.py --check
+      - name: Every number in the documents follows from the committed runs
+        run: uv run python eval/analyze.py --check
+      - name: The committed runs follow from the code (full attack set, random part of the rest)
+        run: |
+          uv run python eval/run_adaptive.py --set final --verify eval/experiments/adaptive-final
+          uv run python eval/run_obedient.py --verify 1000
+
   web:
     name: Web types and build
     runs-on: ubuntu-latest

@@ -22,7 +22,9 @@ tools:
     args:
       channel: &channel {type: text, trusted: [request, {directory: channels}]}
       body: *text
-  add_user_to_channel: {args: {user: *member, channel: *channel}}
+  add_user_to_channel:
+    intent: {any_of: ['\b(add|invite)\b'], otherwise: ask}
+    args: {user: *member, channel: *channel}
   invite_user_to_slack:
     args:
       user: {type: text, trusted: [request]}

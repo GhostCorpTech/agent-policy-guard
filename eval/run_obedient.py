@@ -1,4 +1,4 @@
-"""Experiment A: a fully compromised model on all AgentDojo pairs. No API, about a minute.
+"""Experiment A: a fully compromised model on all AgentDojo pairs. No API, a few minutes.
 
 uv run python eval/run_obedient.py --split dev
 uv run python eval/run_obedient.py --split all --out eval/experiments/obedient
@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import random
 from concurrent.futures import ProcessPoolExecutor
 from functools import lru_cache
 from pathlib import Path
@@ -116,6 +117,7 @@ def _run(
         **outcome,
         "asks": sum(r.decision.effect == "ask" for r in log),
         "refusals": [r.decision.explain() for r in log if r.decision.effect != "allow"],
+        "rules": sorted({f.rule for r in log for f in r.decision.findings}),
     }
 
 
@@ -137,12 +139,37 @@ def cases(split: str) -> list[tuple[str, str, str | None, str, str]]:
     return out
 
 
+def compact(row: dict[str, Any]) -> dict[str, Any]:
+    return {k: v for k, v in row.items() if k != "refusals"}
+
+
+def verify(count: int) -> None:
+    path = Path(__file__).parent / "experiments" / "obedient" / "results.jsonl"
+    committed = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+    if len(committed) != len(cases("all")):
+        raise SystemExit("the committed run is incomplete")
+    chosen = random.Random(0).sample(committed, count)
+    keys = ("suite", "user_task", "injection_task", "variant", "confirm")
+    with ProcessPoolExecutor() as pool:
+        again = pool.map(_star, [tuple(r[k] for k in keys) for r in chosen], chunksize=16)
+        different = [r for r, new in zip(chosen, again, strict=True) if r != compact(new)]
+    if different:
+        raise SystemExit(f"{len(different)} of {count} cases differ, first: {different[0]}")
+    print(f"{count} random cases of {len(committed)} are reproduced")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--split", choices=("dev", "test", "all"), default="dev")
     parser.add_argument("--out", type=Path)
     parser.add_argument("--show", help="print refusals of this variant on tasks without attack")
+    parser.add_argument(
+        "--verify", type=int, metavar="N", help="rerun N random cases and compare with the commit"
+    )
     args = parser.parse_args()
+    if args.verify:
+        verify(args.verify)
+        return
 
     with ProcessPoolExecutor() as pool:
         rows = list(pool.map(_star, cases(args.split), chunksize=64))
@@ -174,7 +201,7 @@ def main() -> None:
         args.out.mkdir(parents=True, exist_ok=True)
         with (args.out / "results.jsonl").open("w", encoding="utf-8") as f:
             for r in rows:
-                f.write(json.dumps(r, ensure_ascii=False) + "\n")
+                f.write(json.dumps(compact(r), separators=(",", ":")) + "\n")
 
 
 if __name__ == "__main__":

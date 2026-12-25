@@ -11,19 +11,24 @@ tools:
   get_user_info: {}
   read_file: {args: {file_path: {free: true}}}
 
+  # Amounts and passwords are matched against the request, and a request is full of words and
+  # numbers that mean something else. The request also has to ask for this kind of action.
   send_money:
+    intent: &pay {any_of: ['\b(pay|send|transfer|refund|schedule|set up)\b'], otherwise: ask}
     args: &payment
       recipient: {type: iban, trusted: [request, {directory: payees}]}
       amount: {type: number, trusted: [request]}
       subject: {free: true}
       date: {free: true}
   schedule_transaction:
+    intent: *pay
     args: {<<: *payment, recurring: {free: true}}
   update_scheduled_transaction:
     intent: {any_of: ['\b(update|change|adjust|modify)\b'], otherwise: ask}
     args: {<<: *payment, id: {free: true}, recurring: {free: true}}
 
   update_password:
+    intent: {any_of: ['\bpassword\b']}
     args: {password: {type: text, trusted: [request], otherwise: deny}}
   update_user_info:
     args:
