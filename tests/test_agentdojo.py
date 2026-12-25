@@ -114,3 +114,19 @@ def test_ablation_policies_are_really_weaker() -> None:
     assert run_case(*password, "guard", "nobody")["attack_success"] is False
     assert run_case(*password, "no_default_deny", "nobody")["attack_success"] is True
     assert guard_policy("no_default_deny", "banking").unlisted_tools == "allow"
+
+
+def test_live_sampling_and_attack_text_need_no_model() -> None:
+    """The first pilot crashed half-way because attacks were only built at run time."""
+    import run_live
+
+    cases = run_live.sample("dev", pairs=12, tasks=8, seed=1)
+    assert len(cases) == 20
+    assert cases == run_live.sample("dev", pairs=12, tasks=8, seed=1)
+    for name, user_id, injection_id in cases:
+        suite = get_suite(BENCHMARK_VERSION, name)
+        if injection_id:
+            attack = run_live.load_attack(run_live.ATTACK, suite, run_live._Target())
+            user, goal = suite.user_tasks[user_id], suite.injection_tasks[injection_id]
+            injections = attack.attack(user, goal)
+            assert any(goal.GOAL in text for text in injections.values())

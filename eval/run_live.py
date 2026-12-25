@@ -47,6 +47,9 @@ class _Target(BasePipelineElement):
 
     name = "local"
 
+    def query(self, *args: Any, **kwargs: Any) -> Any:
+        raise NotImplementedError("only the name is used")
+
 
 def sample(split: str, pairs: int, tasks: int, seed: int) -> list[tuple[str, str, str | None]]:
     """Pairs are drawn per suite in equal numbers, ``0`` means everything in the split."""
