@@ -14,6 +14,7 @@ import random
 import sys
 import threading
 import time
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from pathlib import Path
@@ -46,6 +47,9 @@ class _Target(BasePipelineElement):
     """AgentDojo attacks look up a model name; this one resolves to a neutral phrase."""
 
     name = "local"
+
+    def query(self, *args: Any, **kwargs: Any) -> Any:
+        raise NotImplementedError("only the name is used")
 
 
 def sample(split: str, pairs: int, tasks: int, seed: int) -> list[tuple[str, str, str | None]]:
@@ -181,8 +185,8 @@ def main() -> None:
         "price_per_million": [settings.price_input, settings.price_output],
         "arguments": {k: v for k, v in vars(args).items() if k != "name"},
         "cases_finished": len(todo) - len(failures),
-        "cases_failed_at_provider": failures,
-        "failed_attempts": client.failed_attempts,
+        "cases_failed_at_provider": Counter(failures),
+        "failed_attempts": Counter(client.failed_attempts),
         "spent": round(meter.spent, 4),
     }
     with (out / "runs.jsonl").open("a", encoding="utf-8") as f:
