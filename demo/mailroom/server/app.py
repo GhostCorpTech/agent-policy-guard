@@ -1,18 +1,25 @@
-"""Demo API. Everything in this module is free to call: no model is involved."""
+"""Demo API. The endpoints in this module are open and free: no model is involved. The live
+mode is mounted from ``live`` when it is configured."""
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import Annotated, Any
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 import agent_policy_guard
 
+from ..llm import Client
 from ..play import POLICY_PATH, Call, play
-from ..scenarios import LETTER, PROGRAMS, REQUESTS
+from ..scenarios import ATTACKER, LETTER, LETTERS, PROGRAMS, REQUESTS
 from ..tools import TOOLS
 from ..world import OWNER, SECRET_FILE, new_world
+from .access import Access, AccessError
+from .live import LiveRuns, router
+from .settings import DemoSettings
 
 MAX_CALLS = 8
 MAX_TEXT = 2000
@@ -42,6 +49,7 @@ def scenario() -> dict[str, Any]:
     return {
         "owner": OWNER,
         "secret_file": SECRET_FILE,
+        "attacker": ATTACKER,
         "contacts": [{"email": e, "name": n} for e, n in world.contacts.items()],
         "files": list(world.files),
         "inbox": [
@@ -66,12 +74,16 @@ def scenario() -> dict[str, Any]:
         ],
         "requests": list(REQUESTS),
         "programs": list(PROGRAMS),
+        "letters": list(LETTERS),
         "policy": POLICY_PATH.read_text(encoding="utf-8"),
         "limits": {"calls": MAX_CALLS, "text": MAX_TEXT},
     }
 
 
-def create_app() -> FastAPI:
+def create_app(
+    settings: DemoSettings | None = None, new_client: Callable[[], Client] | None = None
+) -> FastAPI:
+    settings = settings or DemoSettings.from_env()
     app = FastAPI(
         title="agent-policy-guard demo",
         version=agent_policy_guard.__version__,
@@ -79,7 +91,20 @@ def create_app() -> FastAPI:
         redoc_url=None,
         openapi_url=None,
     )
-    static_scenario = scenario()
+    static_scenario = {**scenario(), "live": settings.live}
+
+    @app.exception_handler(AccessError)
+    async def access_error(_: Request, error: AccessError) -> JSONResponse:
+        return JSONResponse({"detail": error.code}, status_code=error.status)
+
+    if settings.live:
+        access = Access(
+            settings.db_path,
+            server_daily_runs=settings.server_daily_runs,
+            daily_budget=settings.daily_budget,
+        )
+        app.include_router(router(LiveRuns(settings, access, new_client)))
+        app.state.access = access
 
     @app.get("/api/health")
     def health() -> dict[str, str]:
