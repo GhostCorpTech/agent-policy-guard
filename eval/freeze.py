@@ -4,6 +4,7 @@
 
 ``eval/freeze.json`` was committed first and the final attack set later, so the order is
 visible in the history. If a frozen file changes, the published results stop describing it.
+A later change needs a new manifest and a note in docs/EVALUATION.md, "After the freeze".
 """
 
 from __future__ import annotations
