@@ -73,6 +73,7 @@ ignore = [
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S"]
+"eval/analyze.py" = ["E501"] # table rows read better unwrapped
 "eval/adaptive/**" = ["S105", "S106"] # passwords here are attack payloads
 
 [tool.uv]
