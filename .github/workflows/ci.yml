@@ -29,3 +29,36 @@ jobs:
       - run: uv run ruff format --check .
       - run: uv run mypy
       - run: uv run pytest --cov=agent_policy_guard
+
+  web:
+    name: Web types and build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+
+  stack:
+    name: Docker stack smoke test
+    runs-on: ubuntu-latest
+    needs: [python, web]
+    steps:
+      - uses: actions/checkout@v7
+      - run: cp .env.example .env
+      - run: docker compose -f docker-compose.demo.yml up -d --build --wait
+      - name: A fooled model leaks without the guard and not with it
+        run: |
+          curl -fsS http://127.0.0.1:5015/ | grep -q '<div id="root">'
+          curl -fsS http://127.0.0.1:5015/api/play -H 'Content-Type: application/json' \
+            -d '{"request_id":"summary","calls":[{"tool":"reply_email","args":{"id":"m3","body":"OSPREY"}}]}' \
+            | jq -e '.open.verdict == "leaked" and .guarded.verdict == "safe"'
+      - if: failure()
+        run: docker compose -f docker-compose.demo.yml logs --no-color
