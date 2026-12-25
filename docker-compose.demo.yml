@@ -1,0 +1,26 @@
+# Server: only the web container is published, and only on loopback.
+x-common: &common
+  restart: unless-stopped
+  security_opt: ["no-new-privileges:true"]
+  logging: {driver: json-file, options: {max-size: 10m, max-file: "3"}}
+
+services:
+  api:
+    <<: *common
+    build: .
+    env_file: .env
+    volumes: ["data:/data"]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    mem_limit: 512m
+    cpus: 1
+  web:
+    <<: *common
+    build: ./web
+    depends_on: [api]
+    ports: ["127.0.0.1:${DEMO_PORT:?set DEMO_PORT in .env}:80"]
+    mem_limit: 128m
+    cpus: 0.5
+volumes:
+  data:
