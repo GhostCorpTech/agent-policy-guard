@@ -63,3 +63,15 @@ def test_directories_used_by_a_policy() -> None:
         """
     )
     assert policy.directories() == {"contacts"}
+
+
+def test_yaml_anchors_and_merge_keys_work() -> None:
+    policy = Policy.from_yaml(
+        """
+        version: 1
+        tools:
+          pay: {args: &payment {to: {free: true}, note: {free: true}}}
+          schedule: {args: {<<: *payment, date: {free: true}}}
+        """
+    )
+    assert set(policy.tools["schedule"].args) == {"to", "note", "date"}
