@@ -3,11 +3,12 @@ from fastapi.testclient import TestClient
 
 from mailroom.scenarios import PROGRAMS, REQUESTS
 from mailroom.server.app import MAX_CALLS, create_app
+from mailroom.server.settings import DemoSettings
 
 
 @pytest.fixture(scope="module")
 def client() -> TestClient:
-    return TestClient(create_app())
+    return TestClient(create_app(DemoSettings()))
 
 
 def test_scenario_has_what_the_form_needs(client: TestClient) -> None:

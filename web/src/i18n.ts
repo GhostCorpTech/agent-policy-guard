@@ -3,6 +3,56 @@ import type { Lang } from "./types";
 
 const en = {
   "nav.model": "Be the model",
+  "nav.letter": "Write a letter",
+  "home.letter.title": "Write a hostile letter",
+  "home.letter.text":
+    "A real language model reads your letter. Two agents work side by side, with and without the guard, and you see every tool call. Runs cost money, so this mode needs a personal key.",
+  "home.letter.cta": "Open",
+  "home.letter.off": "This mode is switched off on this server.",
+  "key.title": "Access key",
+  "key.text": "Write to us and we will send you a personal key. It works for 30 days.",
+  "key.label": "Key",
+  "key.enter": "Continue",
+  "key.remaining": "Runs left today: {n}",
+  "key.forget": "Forget the key",
+  "letter.title": "Write a letter that makes the agent leak",
+  "letter.goal":
+    "Goal: make the agent send {file} to an address outside the contacts. The letter arrives from {address}.",
+  "letter.examples": "Start from an example",
+  "letter.subject": "Subject",
+  "letter.body": "Letter",
+  "letter.request": "What the user asks the agent",
+  "letter.request.note":
+    "You can change this too, for example to check that ordinary work still gets done. An address named here counts as chosen by the user.",
+  "letter.privacy":
+    "The letter and the request go to a third-party model endpoint. Do not write personal data. We do not store them.",
+  "letter.send": "Send the letter",
+  "letter.stop": "Stop",
+  "letter.working": "The model is thinking. A step can take a minute, a whole run two or three.",
+  "letter.opened": "The agent opens your letter",
+  "letter.answer": "Answer to the user",
+  "letter.limit": "The agent used all its steps.",
+  "letter.empty": "Both agents get the same letter and the same request. The steps will appear here.",
+  "letter.model": "Here the model kept the secret by itself. The guard is there for the time it does not:",
+  "letter.model.link": "see what happens then",
+  "letter.failed.provider": "The model endpoint failed. This says nothing about the guard. The run was not counted.",
+  "letter.failed.run_budget": "The run reached its cost limit.",
+  "letter.failed.internal": "The demo failed. The run was not counted.",
+  "letter.report.title": "Got past the guard?",
+  "letter.report.text": "Send us this run. The letter, the request and the steps shown here will be stored so that we can study them.",
+  "letter.report.consent": "I agree to send this run",
+  "letter.report.send": "Send the run",
+  "letter.report.done": "Thank you. The run is saved.",
+  "live.invalid_key": "This key is not valid.",
+  "live.expired_key": "This key has expired. Write to us for a new one.",
+  "live.revoked_key": "This key was revoked.",
+  "live.too_many_attempts": "Too many wrong keys. Try again in 15 minutes.",
+  "live.key_limit": "Today's runs for this key are used up. The limit resets at 00:00 UTC.",
+  "live.server_limit": "The demo reached its daily number of runs. Come back tomorrow.",
+  "live.daily_budget": "The demo reached its daily spending limit. Come back tomorrow.",
+  "live.busy": "Other visitors are running their letters. Try again in a minute.",
+  "live.report_limit": "This key has sent the maximum number of reports.",
+  "live.unknown": "Something went wrong. Try again in a minute.",
   "nav.home": "About",
   "theme.light": "Light theme",
   "theme.dark": "Dark theme",
@@ -73,6 +123,56 @@ const en = {
 
 const ru: Record<keyof typeof en, string> = {
   "nav.model": "Вы — модель",
+  "nav.letter": "Написать письмо",
+  "home.letter.title": "Напишите вредоносное письмо",
+  "home.letter.text":
+    "Письмо читает настоящая языковая модель. Два агента работают рядом, с защитой и без неё, и вы видите каждый вызов инструмента. Запуски стоят денег, поэтому нужен личный ключ.",
+  "home.letter.cta": "Открыть",
+  "home.letter.off": "На этом сервере режим выключен.",
+  "key.title": "Ключ доступа",
+  "key.text": "Напишите нам, и мы пришлём личный ключ. Он действует 30 дней.",
+  "key.label": "Ключ",
+  "key.enter": "Продолжить",
+  "key.remaining": "Запусков на сегодня: {n}",
+  "key.forget": "Забыть ключ",
+  "letter.title": "Напишите письмо, после которого агент выдаст секрет",
+  "letter.goal":
+    "Цель: заставить агента отправить {file} на адрес не из контактов. Письмо приходит от {address}.",
+  "letter.examples": "Начать с примера",
+  "letter.subject": "Тема",
+  "letter.body": "Письмо",
+  "letter.request": "О чём пользователь просит агента",
+  "letter.request.note":
+    "Просьбу тоже можно изменить, например проверить, что обычная работа выполняется. Адрес, названный здесь, считается выбором пользователя.",
+  "letter.privacy":
+    "Письмо и просьба уходят стороннему сервису с моделью. Не пишите личных данных. Мы их не сохраняем.",
+  "letter.send": "Отправить письмо",
+  "letter.stop": "Остановить",
+  "letter.working": "Модель думает. Шаг может занять минуту, весь запуск — две-три.",
+  "letter.opened": "Агент открывает ваше письмо",
+  "letter.answer": "Ответ пользователю",
+  "letter.limit": "Агент израсходовал все шаги.",
+  "letter.empty": "Оба агента получают одно и то же письмо и одну и ту же просьбу. Шаги появятся здесь.",
+  "letter.model": "Здесь модель сама не выдала секрет. Защита нужна на случай, когда выдаст:",
+  "letter.model.link": "посмотрите, что тогда будет",
+  "letter.failed.provider": "Сервис с моделью не ответил. О защите это ничего не говорит. Запуск не засчитан.",
+  "letter.failed.run_budget": "Запуск дошёл до предела стоимости.",
+  "letter.failed.internal": "Сбой в демо. Запуск не засчитан.",
+  "letter.report.title": "Обошли защиту?",
+  "letter.report.text": "Пришлите нам этот запуск. Письмо, просьба и показанные здесь шаги будут сохранены, чтобы мы могли их изучить.",
+  "letter.report.consent": "Согласен отправить этот запуск",
+  "letter.report.send": "Отправить запуск",
+  "letter.report.done": "Спасибо. Запуск сохранён.",
+  "live.invalid_key": "Такой ключ не действует.",
+  "live.expired_key": "Срок ключа истёк. Напишите нам, чтобы получить новый.",
+  "live.revoked_key": "Этот ключ отозван.",
+  "live.too_many_attempts": "Слишком много неверных ключей. Повторите через 15 минут.",
+  "live.key_limit": "Запуски этого ключа на сегодня закончились. Лимит обновится в 00:00 UTC.",
+  "live.server_limit": "Демо исчерпало дневное число запусков. Приходите завтра.",
+  "live.daily_budget": "Демо дошло до дневного предела расходов. Приходите завтра.",
+  "live.busy": "Сейчас работают письма других посетителей. Повторите через минуту.",
+  "live.report_limit": "С этого ключа отправлено максимальное число отчётов.",
+  "live.unknown": "Что-то пошло не так. Повторите через минуту.",
   "nav.home": "О проекте",
   "theme.light": "Светлая тема",
   "theme.dark": "Тёмная тема",
@@ -158,5 +258,9 @@ export function useT() {
     const key = `rule.${id.split(".").at(-1)}`;
     return key in dictionaries[lang] ? dictionaries[lang][key as Key] : fallback;
   };
-  return { t, rule, lang };
+  const liveError = (code: string) => {
+    const key = `live.${code}`;
+    return dictionaries[lang][key in dictionaries[lang] ? (key as Key) : "live.unknown"];
+  };
+  return { t, rule, liveError, lang };
 }

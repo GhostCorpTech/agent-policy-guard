@@ -52,8 +52,9 @@ _NUMBER_IN_TEXT = re.compile(
 
 _HOST = r"(?:[a-z0-9](?:[a-z0-9\-]*[a-z0-9])?\.)+[a-z][a-z0-9\-]*[a-z0-9]"
 _HOST_FULL = re.compile(_HOST)
+# The scheme length is bounded: without it a long run of letters costs quadratic time.
 _URL_IN_TEXT = re.compile(
-    rf"(?:[a-z][a-z0-9+.\-]*://[^\s<>\"'`]+)|(?<![\w@.\-/])(?:{_HOST})(?::\d+)?(?:[/?#][^\s<>\"'`]*)?(?![\w@])",
+    rf"(?:[a-z][a-z0-9+.\-]{{0,30}}://[^\s<>\"'`]+)|(?<![\w@.\-/])(?:{_HOST})(?::\d+)?(?:[/?#][^\s<>\"'`]*)?(?![\w@])",
     re.IGNORECASE,
 )
 _TRAILING_PUNCTUATION = ".,;:!?)]}'\"*_"

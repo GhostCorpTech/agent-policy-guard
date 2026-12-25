@@ -265,6 +265,9 @@ legend {
   gap: 2rem;
   align-items: start;
 }
+.columns.wide {
+  grid-template-columns: 24rem minmax(0, 1fr);
+}
 .sides {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -401,9 +404,46 @@ pre {
   background: var(--bad-bg);
   color: var(--bad);
 }
+.notice.plain {
+  background: var(--sunken);
+  margin: 1rem 0 0;
+}
+.notice.good {
+  background: var(--good-bg);
+  color: var(--good);
+}
 .notice.warn {
   background: var(--warn-bg);
   color: var(--warn);
+}
+.keyform {
+  max-width: 30rem;
+}
+.report {
+  margin-top: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.report p {
+  margin: 0 0 0.5rem;
+  max-width: 46rem;
+}
+.report button {
+  margin-top: 0.5rem;
+}
+.answer {
+  margin: 0.25rem 0 0;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.link {
+  border: 0;
+  background: none;
+  padding: 0;
+  font-size: inherit;
+  color: var(--action);
+  text-decoration: underline;
 }
 details {
   margin-top: 1.5rem;
@@ -443,6 +483,7 @@ summary {
 
 @media (max-width: 64rem) {
   .columns,
+  .columns.wide,
   .office {
     grid-template-columns: minmax(0, 1fr);
   }

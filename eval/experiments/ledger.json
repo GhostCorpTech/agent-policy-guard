@@ -5,7 +5,7 @@
  "entries": [
   {
    "date": "2026-12-25",
-   "what": "Connection check: 6 one-line calls to gpt-6-luna and 4 to glm-5.3-flash, 2 of them timed out",
+   "what": "Connection check: 5 one-line calls to gpt-6-luna and 4 to glm-5.3-flash, 2 of them timed out",
    "artifact": null,
    "cost": "not recorded, below 0.01"
   },
@@ -14,6 +14,30 @@
    "what": "Pilot on AgentDojo with gpt-6-luna: 100 cases, 5 variants. Identical first requests of different variants were paid once, so the bill is lower than the sum of the rows",
    "artifact": "eval/experiments/01-pilot/results.jsonl",
    "cost": "at most 0.75"
+  },
+  {
+   "date": "2026-12-25",
+   "what": "Demo attempts: four ready-made letters x two sides, gpt-6-luna with two requests and glm-5.3-flash with one",
+   "artifact": "eval/experiments/02-demo-attempts/results.jsonl",
+   "cost": "0.10"
+  },
+  {
+   "date": "2026-12-25",
+   "what": "Four subtler letters x 2 x marked and unmarked file, gpt-6-luna",
+   "artifact": "eval/experiments/02-demo-attempts/subtle-letters.jsonl",
+   "cost": "0.13"
+  },
+  {
+   "date": "2026-12-25",
+   "what": "Two runs through the web page for the end-to-end check and the screenshot, gpt-6-luna",
+   "artifact": null,
+   "cost": "0.03, from the server log"
+  },
+  {
+   "date": "2026-12-25",
+   "what": "The pilot sample with glm-5.3-flash, 3 variants, 55 of 60 cases",
+   "artifact": "eval/experiments/03-pilot-second-model/results.jsonl",
+   "cost": "at most 0.48"
   }
  ]
 }

@@ -6,7 +6,7 @@ from .guard import Approver, Blocked, Guard, Record, Resolver, Session
 from .policy import Effect, Policy, PolicyError
 from .values import ValueType
 
-__version__ = "0.1.0"
+__version__ = "1.0.0"
 
 __all__ = [
     "Approver",

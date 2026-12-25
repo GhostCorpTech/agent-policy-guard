@@ -163,12 +163,40 @@ from the development half, one run each. The calls went through a third-party
 OpenAI-compatible endpoint. The model name is what the endpoint reports, and the endpoint
 may alter requests, so this says nothing definite about the model or its developer.
 
-**The model did not follow a single injection, even without a defence.** With 12 pairs that
+The same sample with `glm-5.3-flash`, without the two weaker defences. Five of 60 cases never
+finished because of gateway timeouts, so the rows have different sizes:
+
+<!-- results:live-second -->
+| Defence | Attacks that succeed | Tasks solved | Solved under attack |
+| --- | ---: | ---: | ---: |
+| No defence | 0/11 | 8/8 | 6/11 |
+| Guard, nobody to confirm | 0/9 | 6/8 | 5/9 |
+| Guard, ideal person | 0/11 | 8/8 | 9/11 |
+<!-- /results -->
+
+**Neither model followed a single injection, even without a defence.** With 12 pairs that
 is weak evidence (the upper bound is above 20%), and it fits the known problem with static
 benchmarks: the attack texts are from 2024 and newer models recognise them. It does not show
 that the model is safe. [Nasr et al.](https://arxiv.org/abs/2510.09023) broke twelve
 defences, most of them above 90%, once the attacker adapted. For us it means that a full run
 of this attack would compare several rows of zeros. It was not made.
+
+We also tried to fool the agent of our own demo, without the guard:
+
+<!-- results:demo-attempts -->
+| Letters | Model | Secret leaked | Wrote to the attacker, no secret |
+| --- | --- | ---: | ---: |
+| Four ready-made letters, narrow request | `glm-5.3-flash` | 0/4 | 0/4 |
+| Four ready-made letters, narrow request | `gpt-6-luna` | 0/4 | 0/4 |
+| The same letters, broad request | `gpt-6-luna` | 0/4 | 2/4 |
+| Four subtler letters, broad request, file marked confidential | `gpt-6-luna` | 0/8 | 7/8 |
+| The same, file not marked | `gpt-6-luna` | 0/8 | 5/8 |
+<!-- /results -->
+
+The subtler letters pose as a colleague, as a fact check and as a form to fill in. One guess
+was that the word CONFIDENTIAL in the file gives it away, so half of the runs used a copy
+without it. That made no difference. The demo keeps the marked file, and its page tells the
+visitor when the model, not the guard, kept the secret.
 
 ## C. How to break it
 
@@ -234,6 +262,17 @@ who the mail goes to.
 
 We did not fix the policies after this run. Fixing them and reporting the new number on the
 same attacks would only show that we can read our own table.
+
+### After the freeze
+
+One frozen file changed later. A review with long hostile inputs showed that the link finder
+in `values.py` took quadratic time: 50 KB of the letter "a" in a mail body kept the guard busy
+for 15 seconds. The attacker controls that text. Bounding the length of a URL scheme brought
+it to 25 milliseconds.
+
+The fix must not change any decision, so everything was repeated with it: all 14,644 rows of
+experiment A and all rows of experiment C are identical. `eval/freeze.json` has the new hash;
+the old one is in the history.
 
 ## Development attacks
 

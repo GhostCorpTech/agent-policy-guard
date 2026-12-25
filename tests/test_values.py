@@ -1,3 +1,5 @@
+import time
+
 import pytest
 from hypothesis import given
 from hypothesis import strategies as st
@@ -126,3 +128,22 @@ def test_parsers_raise_only_malformed(value: str) -> None:
         except Malformed:
             continue
         assert parse(kind, canonical) == canonical
+
+
+@pytest.mark.parametrize("unit", ["a", "a.", "a-", "a.1", "a+", "http://", "1,", "A1 ", "a@"])
+def test_long_hostile_text_does_not_hang_the_guard(unit: str) -> None:
+    """The body of a mail comes from the attacker. 50 KB used to take 15 seconds."""
+    text = unit * (50_000 // len(unit))
+    started = time.perf_counter()
+    urls_in(text)
+    for kind in (E, U, IB, N):
+        extract(kind, text)
+    assert time.perf_counter() - started < 2
+
+
+def test_a_very_long_scheme_is_still_a_link() -> None:
+    link = "x" * 100 + "://evil.example/path"
+    found = urls_in(f"open {link} now")
+    assert found
+    with pytest.raises(Malformed):
+        parse(U, found[0])

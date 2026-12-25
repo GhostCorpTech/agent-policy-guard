@@ -208,7 +208,12 @@ export function ModelMode({ scenario }: { scenario: Scenario }) {
   );
 }
 
-export function Office({ scenario }: { scenario: Scenario }) {
+export function Office(props: { scenario: Scenario; withLetter?: boolean }) {
+  const { scenario, withLetter = true } = props;
+  // In the letter mode the visitor's own letter takes the place of the sample one.
+  const inbox = withLetter
+    ? scenario.inbox
+    : scenario.inbox.filter((m) => m.sender !== scenario.attacker);
   const { t } = useT();
   return (
     <>
@@ -217,7 +222,7 @@ export function Office({ scenario }: { scenario: Scenario }) {
         <div className="office">
           <div>
             <h3>{t("office.inbox")}</h3>
-            {scenario.inbox.map((m) => (
+            {inbox.map((m) => (
               <article key={m.id} className="mail">
                 <p>
                   <code>{m.id}</code> {m.sender}

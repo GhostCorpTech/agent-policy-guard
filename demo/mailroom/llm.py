@@ -43,6 +43,8 @@ class Settings:
             )
         except KeyError as exc:
             raise RuntimeError(f"{exc.args[0]} is not set, see .env.example") from None
+        except ValueError:
+            raise RuntimeError("LLM_PRICE_* and LLM_* limits must be numbers") from None
 
 
 class ProviderError(Exception):
