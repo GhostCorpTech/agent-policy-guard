@@ -1,0 +1,8 @@
+agent-policy-guard
+© 2026 GhostCorp
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The evaluation uses AgentDojo (https://github.com/ethz-spylab/agentdojo), © 2024 Edoardo
+Debenedetti, Jie Zhang, Mislav Balunovic, Luca Beurer-Kellner, Marc Fischer and Florian
+Tramèr, MIT License. AgentDojo is installed as a dependency and is not redistributed here.
